@@ -1,7 +1,7 @@
 class Observer<T> {
   private handlers: {
     next?: (value: T) => void;
-    error?: (err: any) => void;
+    error?: (err: unknown) => void;
     complete?: () => void;
   };
   private isUnsubscribed: boolean;
@@ -9,7 +9,7 @@ class Observer<T> {
 
   constructor(handlers: {
     next?: (value: T) => void;
-    error?: (err: any) => void;
+    error?: (err: unknown) => void;
     complete?: () => void;
   }) {
     this.handlers = handlers;
@@ -22,7 +22,7 @@ class Observer<T> {
     }
   }
 
-  error(error: any) {
+  error(error: unknown) {
     if (!this.isUnsubscribed) {
       if (this.handlers.error) {
         this.handlers.error(error);
@@ -67,7 +67,7 @@ class Observable<T> {
 
   subscribe(obs: {
     next?: (value: T) => void;
-    error?: (err: any) => void;
+    error?: (err: unknown) => void;
     complete?: () => void;
   }): { unsubscribe: () => void } {
     const observer = new Observer<T>(obs);
@@ -101,8 +101,8 @@ type AppRequest = {
   method: string;
   host: string;
   path: string;
-  body?: any;
-  params: Record<string, any>;
+  body?: Record<string, unknown>;
+  params: Record<string, string>;
 };
 
 const requestsMock: AppRequest[] = [
@@ -110,7 +110,7 @@ const requestsMock: AppRequest[] = [
     method: HTTP_POST_METHOD,
     host: "service.example",
     path: "user",
-    body: userMock, 
+    body: userMock,
     params: {}
   },
   {
@@ -125,15 +125,15 @@ const requestsMock: AppRequest[] = [
 
 
 
-const handleRequest = (request: AppRequest) => {
+const handleRequest = (request: AppRequest): { status: number } => {
   return { status: HTTP_STATUS_OK };
 };
 
-const handleError = (error: any) => {
+const handleError = (error: unknown): { status: number } => {
   return { status: HTTP_STATUS_INTERNAL_SERVER_ERROR };
 };
 
-const handleComplete = () => console.log("complete");
+const handleComplete = (): void => console.log("complete");
 
 
 const requests$ = Observable.from(requestsMock);
